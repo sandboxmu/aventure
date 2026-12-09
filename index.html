@@ -380,7 +380,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
       <button class="btn btn-lang" data-action="toggle-lang" aria-label="Switch language">
         <span aria-hidden="true">◍</span><span data-i18n="langToggle"></span>
       </button>
-      <a class="btn btn-primary" href="https://ticket.aventuredusucre.com/" target="_blank" rel="noopener noreferrer" data-i18n="navBook"></a>
+      <a class="btn btn-primary" href="https://ticket.aventuredusucre.com/" target="_blank" rel="noopener" data-i18n="navBook"></a>
       <button class="nav-toggle" data-action="toggle-menu" aria-label="Menu" aria-expanded="false" aria-controls="mobile-menu">
         <span></span><span></span><span></span>
       </button>
@@ -408,7 +408,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
         <h1 data-i18n="heroTitle"></h1>
         <p class="hero-lead" data-i18n="heroText"></p>
         <div class="hero-actions">
-          <a class="btn btn-hero" href="https://ticket.aventuredusucre.com/" target="_blank" rel="noopener noreferrer" data-i18n="heroBook"></a>
+          <a class="btn btn-hero" href="https://ticket.aventuredusucre.com/" target="_blank" rel="noopener" data-i18n="heroBook"></a>
           <a href="#experience" class="btn-ghost"><span data-i18n="heroPlan"></span> <span aria-hidden="true">↓</span></a>
         </div>
         <div class="hero-chips">
@@ -439,7 +439,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
       <div class="cards-head"><span class="eyebrow" data-i18n="cardsEyebrow"></span></div>
       <div class="cards" id="cards-grid"></div>
       <div class="cards-cta">
-        <a class="btn btn-book-lg" href="https://ticket.aventuredusucre.com/" target="_blank" rel="noopener noreferrer" data-i18n="cardsBook"></a>
+        <a class="btn btn-book-lg" href="https://ticket.aventuredusucre.com/" target="_blank" rel="noopener" data-i18n="cardsBook"></a>
       </div>
     </div>
   </section>
@@ -485,7 +485,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
         </div>
       </div>
       <div class="cards-cta">
-        <a class="btn btn-book-lg" href="https://ticket.aventuredusucre.com/" target="_blank" rel="noopener noreferrer" data-i18n="venuesBook"></a>
+        <a class="btn btn-book-lg" href="https://ticket.aventuredusucre.com/" target="_blank" rel="noopener" data-i18n="venuesBook"></a>
       </div>
     </div>
   </section>
@@ -525,7 +525,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
         </div>
       </div>
       <div class="visit-cta">
-        <a class="btn btn-book-lg" href="https://ticket.aventuredusucre.com/" target="_blank" rel="noopener noreferrer" data-i18n="visitBook"></a>
+        <a class="btn btn-book-lg" href="https://ticket.aventuredusucre.com/" target="_blank" rel="noopener" data-i18n="visitBook"></a>
       </div>
     </div>
   </section>
@@ -553,7 +553,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
     <div class="cta-inner">
       <h2 data-i18n="ctaTitle"></h2>
       <p data-i18n="ctaText"></p>
-      <a class="btn btn-cta" href="https://ticket.aventuredusucre.com/" target="_blank" rel="noopener noreferrer" data-i18n="ctaBook"></a>
+      <a class="btn btn-cta" href="https://ticket.aventuredusucre.com/" target="_blank" rel="noopener" data-i18n="ctaBook"></a>
     </div>
   </section>
 
@@ -580,7 +580,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
     <div class="footer-rights" data-i18n="footerRights"></div>
   </footer>
 
-  <a class="floating-book" href="https://ticket.aventuredusucre.com/" target="_blank" rel="noopener noreferrer" data-i18n="navBook"></a>
+  <a class="floating-book" href="https://ticket.aventuredusucre.com/" target="_blank" rel="noopener" data-i18n="navBook"></a>
 
 <script>
   const STRINGS = {
@@ -769,7 +769,8 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
   function setLang(next, push) {
     lang = next;
     if (push) {
-      try { history.pushState({ lang: next }, "", next === "fr" ? "/fr" : "/"); } catch (e) {}
+      // Keep the query string (gclid, utm_*) so ad attribution survives a language switch.
+      try { history.pushState({ lang: next }, "", (next === "fr" ? "/fr" : "/") + location.search + location.hash); } catch (e) {}
     }
     render();
   }
@@ -790,7 +791,12 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
   window.addEventListener("resize", () => { if (window.innerWidth > 860) closeMenu(); });
 
   /* ── Ticket links (external) ───────────────────────── */
-  document.querySelectorAll('a[href="https://ticket.aventuredusucre.com/"]').forEach((link) => {
+  // Forward the landing page's query string (gclid, utm_*, fbclid) to the
+  // ticketing site so the ad click stays attributed to the booking.
+  document.querySelectorAll('a[href^="https://ticket.aventuredusucre.com"]').forEach((link) => {
+    if (location.search) {
+      link.href = link.href.split("?")[0] + location.search;
+    }
     link.addEventListener("click", () => {
       if (typeof fbq === "function") fbq("track", "Lead");
     });
